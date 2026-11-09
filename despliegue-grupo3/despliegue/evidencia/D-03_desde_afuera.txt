@@ -1,0 +1,26 @@
+# D-03 · desde afuera del VPS en https://grupo3-mateo-libreria.ugpvou.easypanel.host
+# 2026-11-08 22:16:44 ART (Mon, 09 Nov 2026 01:16:44 GMT) · navegador en la PC del grupo
+# Las tres peticiones se hicieron por la URL pública (HTTPS del proxy de EasyPanel), fuera del VPS.
+
+$ GET https://grupo3-mateo-libreria.ugpvou.easypanel.host/health/ready
+HTTP 200
+content-type: application/json
+server: uvicorn
+
+{"estado":"listo","base":"ok"}
+
+$ GET https://grupo3-mateo-libreria.ugpvou.easypanel.host/libros/
+HTTP 200
+content-type: application/json
+server: uvicorn
+
+[{"id":1,"isbn":"978-950-07-0386-1","titulo":"Rayuela","precio":"25000.00","stock":10,"editorial":{"id":1,"nombre":"Sudamericana","pais":"Argentina"},"genero":{"id":1,"nombre":"Novela"}},{"id":2,"isbn":"978-950-07-0001-3","titulo":"Bestiario","precio":"18000.00","stock":5,"editorial":{"id":1,"nombre":"Sudamericana","pais":"Argentina"},"genero":{"id":2,"nombre":"Cuento"}},{"id":3,"isbn":"978-950-04-0001-9","titulo":"Ficciones","precio":"22000.00","stock":6,"editorial":{"id":3,"nombre":"Emecé","pais":"Argentina"},"genero":{"id":2,"nombre":"Cuento"}},{"id":4,"isbn":"978-84-339-0002-0","titulo":"Respiración artificial","precio":"27000.00","stock":6,"editorial":{"id":2,"nombre":"Anagrama","pais":"España"},"genero":{"id":1,"nombre":"Novela"}},{"id":5,"isbn":"978-950-04-0002-6","titulo":"Antología de la literatura fantástica","precio":"30000.00","stock":3,"editorial":{"id":3,"nombre":"Emecé","pais":"Argentina"},"genero":null}]
+
+$ POST https://grupo3-mateo-libreria.ugpvou.easypanel.host/ventas/
+  Content-Type: application/json
+  {"cliente_id": 2, "renglones": [{"libro_id": 1, "cantidad": 2}, {"libro_id": 4, "cantidad": 1}]}
+HTTP 201
+content-type: application/json
+server: uvicorn
+
+{"id":2,"fecha":"2026-11-09T01:16:45.230396Z","total":"77000.00","cliente":{"id":2,"nombre":"Tomás Ríos","email":"tomas@example.com"},"renglones":[{"libro_id":1,"titulo":"Rayuela","cantidad":2,"precio_unitario":"25000.00","subtotal":"50000.00"},{"libro_id":4,"titulo":"Respiración artificial","cantidad":1,"precio_unitario":"27000.00","subtotal":"27000.00"}]}

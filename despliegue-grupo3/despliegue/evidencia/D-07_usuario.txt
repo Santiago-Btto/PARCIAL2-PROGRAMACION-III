@@ -1,0 +1,6 @@
+# D-07 · el proceso no corre como root
+# 2026-11-08 22:13 ART · VPS 187.127.58.90 · EasyPanel → Console del servicio libreria (sh)
+# (equivale a: docker exec libreria id)
+
+/app $ id
+uid=100(app) gid=101(app) groups=101(app)

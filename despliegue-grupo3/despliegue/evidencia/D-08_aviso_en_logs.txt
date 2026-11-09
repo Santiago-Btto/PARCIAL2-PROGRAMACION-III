@@ -1,0 +1,6 @@
+# D-08 · el aviso del comprobante de la venta de D-03 aparece después de la línea de la respuesta
+# 2026-11-08 22:17 ART · VPS 187.127.58.90 · EasyPanel → Logs del servicio libreria
+# (equivale a: docker logs libreria 2>&1 | grep -E "POST /ventas/|Comprobante")
+
+INFO:     10.11.0.4:43274 - "POST /ventas/ HTTP/1.1" 201 Created
+2026-11-09 01:16:45,759 INFO libreria.ventas: Comprobante de la venta 2 enviado a tomas@example.com

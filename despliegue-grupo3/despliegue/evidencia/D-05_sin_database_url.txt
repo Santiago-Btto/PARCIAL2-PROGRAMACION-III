@@ -1,0 +1,15 @@
+# D-05 · sin DATABASE_URL la aplicación no arranca y termina con error
+# 2026-11-08 22:20 ART · VPS 187.127.58.90 · EasyPanel → Console del servicio libreria (sh)
+#
+# Sin acceso SSH no se puede lanzar un contenedor aparte (docker run --rm libreria sin
+# --env-file). Se corre el mismo comando de arranque del CMD del Dockerfile dentro de la imagen,
+# quitando DATABASE_URL del entorno con env -u:
+
+/app $ env -u DATABASE_URL sh -c 'alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8001' > /tmp/d05.txt 2>&1; echo "codigo de salida: $?"; tail -3 /tmp/d05.txt
+codigo de salida: 1
+  File "/app/app/core/config.py", line 29, in get_settings
+    raise RuntimeError(
+RuntimeError: Falta la variable DATABASE_URL. Copiá env.example a .env y completala.
+
+# Alembic falla al leer la configuración, el && corta y uvicorn no llega a arrancar:
+# código de salida 1 (distinto de 0).

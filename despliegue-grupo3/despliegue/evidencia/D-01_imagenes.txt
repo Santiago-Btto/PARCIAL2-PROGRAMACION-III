@@ -1,0 +1,18 @@
+# D-01 · imagen base por debajo de 100 MB y el Dockerfile parte de ella
+# 2026-11-08 22:20 ART
+#
+# El VPS se administra con EasyPanel y el grupo no tiene acceso SSH, así que no se puede correr
+# `docker images` en el servidor. Se deja la parte verificable desde el repositorio y desde el
+# contenedor en ejecución:
+
+$ grep -n '^FROM' Dockerfile
+12:FROM python:3.12-alpine
+
+# Desde la consola del contenedor desplegado (EasyPanel → Console):
+/app $ python --version
+Python 3.12.16
+
+# Tamaño de python:3.12-alpine: 74,7 MB (ver la sección "La imagen" de DEPLOY.md).
+# Pendiente para quien tenga terminal en el servidor:
+#   docker images python:3.12-alpine
+#   docker images <imagen del servicio libreria>

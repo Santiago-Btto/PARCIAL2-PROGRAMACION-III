@@ -1,0 +1,36 @@
+# D-02 · build, run, servicio sano y migraciones en el registro del contenedor
+# 2026-11-08 22:11 ART (2026-11-09 01:11 UTC) · VPS 187.127.58.90 (EasyPanel, proyecto grupo3-mateo)
+#
+# El VPS se administra con EasyPanel y el grupo no tiene acceso SSH, así que el build y el run
+# los hace EasyPanel con el mismo Dockerfile de despliegue/ (servicio "libreria", fuente Git
+# https://github.com/Santiago-Btto/PARCIAL2-PROGRAMACION-III.git, rama main, ruta /despliegue,
+# build "Dockerfile"). Equivale a:
+#   docker build -t libreria .
+#   docker run -d --name libreria --restart unless-stopped --env-file <variables> libreria
+# Las variables (DATABASE_URL, SQL_ECHO=false) se cargan en la pestaña Environment del servicio,
+# fuera del repositorio y de la imagen. La base es el servicio Postgres "dblibreria" del mismo
+# proyecto (host interno grupo3-mateo_dblibreria:5432). La URL pública la publica el proxy de
+# EasyPanel hacia el puerto 8000 del contenedor.
+
+## Deploy (EasyPanel → Deployments)
+Deploy service: docs(parcial): agregar a Ezequiel Menendez en integrantes · duración 1 minute · OK
+
+## Registro del contenedor (EasyPanel → Logs), al arrancar
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 474a246cb918, esquema inicial sin genero
+INFO  [alembic.runtime.migration] Running upgrade 474a246cb918 -> f3bb61a7b792, agrega genero
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+2026-11-09 01:11:25,496 INFO libreria: Motor de base de datos creado
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:47760 - "GET /health/ready HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54430 - "GET /health/ready HTTP/1.1" 200 OK
+
+# Las líneas "GET /health/ready ... 200" desde 127.0.0.1 son el HEALTHCHECK del Dockerfile
+# (wget a http://127.0.0.1:8000/health/ready cada 30 s): el contenedor está sano.
+
+## Datos iniciales (EasyPanel → Console del servicio, sh)
+/app $ python -m scripts.seed
+Datos iniciales cargados: 3 editoriales, 3 géneros, 5 autores, 5 libros, 2 clientes, 1 venta.

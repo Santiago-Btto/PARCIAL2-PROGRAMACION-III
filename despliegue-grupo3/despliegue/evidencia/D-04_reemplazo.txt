@@ -1,0 +1,36 @@
+# D-04 · se reemplaza el contenedor: sano, datos intactos, migraciones no se repiten
+# 2026-11-08 22:17 a 22:19 ART · VPS 187.127.58.90 · EasyPanel, servicio libreria
+# (equivale a: docker rm -f libreria y el mismo docker run; en EasyPanel, botón "Deploy",
+#  que construye y arranca un contenedor nuevo y detiene el anterior)
+
+## Antes: GET https://grupo3-mateo-libreria.ugpvou.easypanel.host/ventas/  (01:17:33 UTC)
+HTTP 200
+[{"id":1,"fecha":"2026-11-09T01:16:23.727645Z","total":"22000.00","cliente":{"id":1,"nombre":"Ana Pérez","email":"ana@example.com"}},{"id":2,"fecha":"2026-11-09T01:16:45.230396Z","total":"77000.00","cliente":{"id":2,"nombre":"Tomás Ríos","email":"tomas@example.com"}}]
+
+## Deploy (EasyPanel → Deployments)
+Deploy service: docs(parcial): agregar a Ezequiel Menendez en integrantes · OK
+
+## Registro del contenedor nuevo (EasyPanel → Logs)
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+2026-11-09 01:17:51,640 INFO libreria: Motor de base de datos creado
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:43010 - "GET /health/ready HTTP/1.1" 200 OK
+# Sin líneas "Running upgrade": Alembic no aplicó ninguna migración (el esquema ya estaba al día).
+
+## Registro del contenedor anterior al detenerse
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+2026-11-09 01:17:59,780 INFO libreria: Motor de base de datos cerrado
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1]
+
+## Después: GET /health/ready y GET /ventas/  (01:18:52 UTC)
+HTTP 200
+{"estado":"listo","base":"ok"}
+HTTP 200
+[{"id":1,"fecha":"2026-11-09T01:16:23.727645Z","total":"22000.00","cliente":{"id":1,"nombre":"Ana Pérez","email":"ana@example.com"}},{"id":2,"fecha":"2026-11-09T01:16:45.230396Z","total":"77000.00","cliente":{"id":2,"nombre":"Tomás Ríos","email":"tomas@example.com"}}]
+# Mismas ventas que antes del reemplazo: los datos viven en la base, no en el contenedor.

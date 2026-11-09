@@ -1,0 +1,15 @@
+# D-06 · la imagen no tiene .env ni contraseñas
+# 2026-11-08 22:13 ART · VPS 187.127.58.90 · EasyPanel → Console del servicio libreria (sh)
+# (equivale a: docker run --rm --entrypoint ls libreria -a /app)
+
+/app $ ls -a /app
+.  ..  alembic.ini  app  migrations  requirements.txt  scripts
+
+# No hay .env, .git, .venv, test/ ni evidencia/ (los deja afuera .dockerignore).
+# El Dockerfile no define DATABASE_URL ni ninguna contraseña (sólo PYTHONUNBUFFERED y
+# PYTHONDONTWRITEBYTECODE); DATABASE_URL entra en tiempo de ejecución desde las variables del
+# servicio en EasyPanel, que no forman parte de la imagen ni del repositorio.
+#
+# Pendiente para quien tenga acceso a la terminal del servidor (no hay SSH para el grupo):
+#   docker run --rm --entrypoint env <imagen>
+#   docker history --no-trunc --format '{{.CreatedBy}}' <imagen>
